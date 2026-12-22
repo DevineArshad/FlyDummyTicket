@@ -23,6 +23,7 @@ function Contact() {
     name: "",
     email: "",
     phone: "",
+    purpose: "Visa Application",
     service: "flight",
     message: "",
   });
@@ -45,6 +46,7 @@ function Contact() {
     `• Name: ${formData.name}\n` +
     `• Email: ${formData.email}\n` +
     `• WhatsApp / Phone: ${formData.phone || "Not provided"}\n` +
+    `• Purpose: ${formData.purpose}\n` +
     `• Service: ${serviceLabels[formData.service] || formData.service}\n` +
     `• Message: ${formData.message}`;
 
@@ -183,6 +185,7 @@ function Contact() {
                 </p>
 
                 <div className="mt-4 rounded-xl border border-emerald-200/80 bg-white p-4 text-left text-xs text-slate-700 max-w-md mx-auto space-y-1.5 shadow-2xs">
+                  <p><span className="font-bold text-slate-400 uppercase text-[10px]">Purpose:</span> {formData.purpose}</p>
                   <p><span className="font-bold text-slate-400 uppercase text-[10px]">Service:</span> {serviceLabels[formData.service] || formData.service}</p>
                   <p><span className="font-bold text-slate-400 uppercase text-[10px]">Email:</span> {formData.email}</p>
                   {formData.phone && <p><span className="font-bold text-slate-400 uppercase text-[10px]">WhatsApp:</span> {formData.phone}</p>}
@@ -251,10 +254,11 @@ function Contact() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                      WhatsApp / Phone Number
+                      WhatsApp / Phone Number *
                     </label>
                     <input
                       type="tel"
+                      required
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                       placeholder="+91 98765 43210"
@@ -264,22 +268,42 @@ function Contact() {
 
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                      Service Interested In
+                      Purpose of Enquiry *
                     </label>
                     <select
-                      value={formData.service}
-                      onChange={(e) => setFormData({ ...formData, service: e.target.value })}
+                      required
+                      value={formData.purpose}
+                      onChange={(e) => setFormData({ ...formData, purpose: e.target.value })}
                       className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-[#E6582A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-100 cursor-pointer"
                     >
-                      <option value="flight">Dummy Flight Ticket (₹299)</option>
-                      <option value="hotel">Dummy Hotel Booking (₹249)</option>
-                      <option value="combo">Flight + Hotel Combo (₹499)</option>
-                      <option value="insurance">Travel Medical Insurance (₹699)</option>
-                      <option value="return">Cancellation Return Ticket (₹1,499)</option>
-                      <option value="date-change">Free Date Change Request (FREE)</option>
-                      <option value="other">General Embassy / Visa Question</option>
+                      <option value="Visa Application">Visa Application</option>
+                      <option value="Onward / Return Proof">Onward / Return Proof</option>
+                      <option value="Embassy / VFS Appointment">Embassy / VFS Appointment</option>
+                      <option value="Travel Insurance">Travel Insurance</option>
+                      <option value="Hotel Reservation">Hotel Reservation</option>
+                      <option value="Date Change / Support">Date Change / Support</option>
+                      <option value="Other Enquiry">Other Enquiry</option>
                     </select>
                   </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+                    Service Interested In
+                  </label>
+                  <select
+                    value={formData.service}
+                    onChange={(e) => setFormData({ ...formData, service: e.target.value })}
+                    className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-[#E6582A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-100 cursor-pointer"
+                  >
+                    <option value="flight">Dummy Flight Ticket (₹299)</option>
+                    <option value="hotel">Dummy Hotel Booking (₹249)</option>
+                    <option value="combo">Flight + Hotel Combo (₹499)</option>
+                    <option value="insurance">Travel Medical Insurance (₹699)</option>
+                    <option value="return">Cancellation Return Ticket (₹1,499)</option>
+                    <option value="date-change">Free Date Change Request (FREE)</option>
+                    <option value="other">General Embassy / Visa Question</option>
+                  </select>
                 </div>
 
                 <div>

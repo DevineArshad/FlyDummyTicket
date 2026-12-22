@@ -7,6 +7,7 @@ function QuickContactSection() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [purpose, setPurpose] = useState("Visa Application");
   const [message, setMessage] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
@@ -18,6 +19,7 @@ function QuickContactSection() {
       `• Name: ${name}\n` +
       `• Email: ${email}\n` +
       `• Phone/WhatsApp: ${phone}\n` +
+      `• Purpose: ${purpose}\n` +
       `• Message: ${message || "I need assistance with a dummy ticket"}`
     );
     window.open(`https://wa.me/919560099481?text=${text}`, "_blank");
@@ -126,16 +128,36 @@ function QuickContactSection() {
 
                     <div>
                       <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                        Message / Visa Country
+                        Purpose *
                       </label>
-                      <input
-                        type="text"
-                        value={message}
-                        onChange={(e) => setMessage(e.target.value)}
-                        placeholder="e.g. Dubai UAE Tourist Visa, 2 PAX"
-                        className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-orange-100 transition"
-                      />
+                      <select
+                        required
+                        value={purpose}
+                        onChange={(e) => setPurpose(e.target.value)}
+                        className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-orange-100 transition cursor-pointer"
+                      >
+                        <option value="Visa Application">Visa Application</option>
+                        <option value="Onward / Return Proof">Onward / Return Proof</option>
+                        <option value="Embassy / VFS Appointment">Embassy / VFS Appointment</option>
+                        <option value="Travel Insurance">Travel Insurance</option>
+                        <option value="Hotel Reservation">Hotel Reservation</option>
+                        <option value="Date Change / Support">Date Change / Support</option>
+                        <option value="Other Enquiry">Other Enquiry</option>
+                      </select>
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                      Message / Visa Country
+                    </label>
+                    <input
+                      type="text"
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder="e.g. Dubai UAE Tourist Visa, 2 PAX"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-xs font-semibold text-slate-900 outline-none focus:border-[#EA580C] focus:ring-2 focus:ring-orange-100 transition"
+                    />
                   </div>
 
                   <button

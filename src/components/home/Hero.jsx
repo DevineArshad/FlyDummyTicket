@@ -11,40 +11,18 @@ import {
   ChevronDown,
   Copy,
   ExternalLink,
-  MapPin,
+  Mail,
   MessageCircle,
+  Phone,
   Plane,
-  PlaneTakeoff,
   RotateCcw,
   Shield,
   ShieldCheck,
+  Tag,
   User,
 } from "lucide-react";
-
-const airportsList = [
-  // Major Gulf Destinations
-  { code: "DXB", city: "Dubai", label: "Dubai, UAE (DXB)" },
-  { code: "AUH", city: "Abu Dhabi", label: "Abu Dhabi, UAE (AUH)" },
-  { code: "SHJ", city: "Sharjah", label: "Sharjah, UAE (SHJ)" },
-  { code: "JED", city: "Jeddah", label: "Jeddah / Makkah, KSA (JED)" },
-  { code: "RUH", city: "Riyadh", label: "Riyadh, KSA (RUH)" },
-  { code: "MED", city: "Madinah", label: "Madinah, KSA (MED)" },
-  { code: "DOH", city: "Doha", label: "Doha, Qatar (DOH)" },
-  { code: "MCT", city: "Muscat", label: "Muscat, Oman (MCT)" },
-  { code: "KWI", city: "Kuwait City", label: "Kuwait City, Kuwait (KWI)" },
-  { code: "BAH", city: "Manama", label: "Manama, Bahrain (BAH)" },
-  // Major Departure Cities
-  { code: "DEL", city: "New Delhi", label: "New Delhi, India (DEL)" },
-  { code: "BOM", city: "Mumbai", label: "Mumbai, India (BOM)" },
-  { code: "CCJ", city: "Kozhikode", label: "Kozhikode / Calicut, India (CCJ)" },
-  { code: "COK", city: "Kochi", label: "Kochi, India (COK)" },
-  { code: "HYD", city: "Hyderabad", label: "Hyderabad, India (HYD)" },
-  { code: "LHE", city: "Lahore", label: "Lahore, Pakistan (LHE)" },
-  { code: "ISB", city: "Islamabad", label: "Islamabad, Pakistan (ISB)" },
-  { code: "DAC", city: "Dhaka", label: "Dhaka, Bangladesh (DAC)" },
-  { code: "KTM", city: "Kathmandu", label: "Kathmandu, Nepal (KTM)" },
-  { code: "CMB", city: "Colombo", label: "Colombo, Sri Lanka (CMB)" },
-];
+import airportsList from "../../data/airports.json";
+import AirportSelect from "../common/AirportSelect";
 
 const serviceConfig = {
   flight: {
@@ -111,6 +89,9 @@ function Hero() {
   const [returnDate, setReturnDate] = useState("2026-10-28");
   const [passengerName, setPassengerName] = useState("MR. ALEX KUMAR");
   const [passengerCount, setPassengerCount] = useState("1");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [purpose, setPurpose] = useState("Visa Application");
   const [copied, setCopied] = useState(false);
 
   const activeService = serviceConfig[activeTab] || serviceConfig.flight;
@@ -138,6 +119,9 @@ function Hero() {
     `• Format: ${activeTab === "hotel" ? "Hotel Voucher" : activeTab === "insurance" ? "Travel Medical Insurance" : tripType === "round-trip" ? "Round Trip" : "One Way"}\n` +
     `• Dates: ${datesSummary}\n` +
     `• Traveler: ${passengerName} (${passengerCount} PAX)\n` +
+    `• Purpose: ${purpose}\n` +
+    `• Phone No: ${phone || "Not provided"}\n` +
+    `• Email: ${email || "Not provided"}\n` +
     `Please issue my official itinerary PDF.`
   );
 
@@ -351,21 +335,12 @@ function Hero() {
                       ? "Resident Country"
                       : "From"}
                   </label>
-                  <div className="relative flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A] focus-within:ring-2 focus-within:ring-orange-100">
-                    <PlaneTakeoff size={15} className="text-slate-400 mr-2 shrink-0" />
-                    <select
-                      value={origin}
-                      onChange={(e) => setOrigin(e.target.value)}
-                      className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none pr-5 cursor-pointer"
-                    >
-                      {airportsList.map((a) => (
-                        <option key={`hero-from-${a.code}`} value={a.code}>
-                          {a.label}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown size={14} className="pointer-events-none absolute right-3 text-slate-400" />
-                  </div>
+                  <AirportSelect
+                    value={origin}
+                    onChange={setOrigin}
+                    icon="takeoff"
+                    placeholder="Search origin city, country or code..."
+                  />
                 </div>
 
                 <div>
@@ -376,21 +351,12 @@ function Hero() {
                       ? "Travel Destination"
                       : "To"}
                   </label>
-                  <div className="relative flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A] focus-within:ring-2 focus-within:ring-orange-100">
-                    <MapPin size={15} className="text-slate-400 mr-2 shrink-0" />
-                    <select
-                      value={destination}
-                      onChange={(e) => setDestination(e.target.value)}
-                      className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none pr-5 cursor-pointer"
-                    >
-                      {airportsList.map((a) => (
-                        <option key={`hero-to-${a.code}`} value={a.code}>
-                          {a.label}
-                        </option>
-                      ))}
-                    </select>
-                    <ChevronDown size={14} className="pointer-events-none absolute right-3 text-slate-400" />
-                  </div>
+                  <AirportSelect
+                    value={destination}
+                    onChange={setDestination}
+                    icon="pin"
+                    placeholder="Search destination city, country or code..."
+                  />
                 </div>
               </div>
 
@@ -453,7 +419,7 @@ function Hero() {
               </div>
 
               {/* TRAVELLERS & PASSENGER NAME */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                     Travellers / Insured
@@ -491,6 +457,63 @@ function Hero() {
                       placeholder="e.g. MR. JOHN DOE"
                       className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none uppercase"
                     />
+                  </div>
+                </div>
+              </div>
+
+              {/* PHONE, EMAIL & PURPOSE */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                    Phone / WhatsApp
+                  </label>
+                  <div className="flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A] focus-within:ring-2 focus-within:ring-orange-100">
+                    <Phone size={14} className="text-slate-400 mr-2 shrink-0" />
+                    <input
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="+91 98765 43210"
+                      className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                    Email Address
+                  </label>
+                  <div className="flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A] focus-within:ring-2 focus-within:ring-orange-100">
+                    <Mail size={14} className="text-slate-400 mr-2 shrink-0" />
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="you@email.com"
+                      className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                    Purpose
+                  </label>
+                  <div className="relative flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A] focus-within:ring-2 focus-within:ring-orange-100">
+                    <Tag size={14} className="text-slate-400 mr-2 shrink-0" />
+                    <select
+                      value={purpose}
+                      onChange={(e) => setPurpose(e.target.value)}
+                      className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none pr-5 cursor-pointer"
+                    >
+                      <option value="Visa Application">Visa Application</option>
+                      <option value="Onward / Return Proof">Onward / Return Proof</option>
+                      <option value="Embassy / VFS Appointment">Embassy / VFS Appointment</option>
+                      <option value="Travel Insurance">Travel Insurance</option>
+                      <option value="Hotel Reservation">Hotel Reservation</option>
+                      <option value="Other Enquiry">Other Enquiry</option>
+                    </select>
+                    <ChevronDown size={14} className="pointer-events-none absolute right-3 text-slate-400" />
                   </div>
                 </div>
               </div>

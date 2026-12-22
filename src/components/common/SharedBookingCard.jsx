@@ -10,28 +10,16 @@ import {
   Copy,
   ExternalLink,
   FileText,
-  MapPin,
+  Mail,
   MessageCircle,
+  Phone,
   Plane,
-  PlaneTakeoff,
   ShieldCheck,
+  Tag,
   User,
 } from "lucide-react";
-
-const airportsList = [
-  { code: "DEL", city: "New Delhi", label: "New Delhi (DEL)" },
-  { code: "CDG", city: "Paris", label: "Paris (CDG)" },
-  { code: "LHR", city: "London", label: "London Heathrow (LHR)" },
-  { code: "JFK", city: "New York", label: "New York (JFK)" },
-  { code: "DXB", city: "Dubai", label: "Dubai (DXB)" },
-  { code: "FCO", city: "Rome", label: "Rome (FCO)" },
-  { code: "SIN", city: "Singapore", label: "Singapore (SIN)" },
-  { code: "BOM", city: "Mumbai", label: "Mumbai (BOM)" },
-  { code: "BLR", city: "Bengaluru", label: "Bengaluru (BLR)" },
-  { code: "BKK", city: "Bangkok", label: "Bangkok (BKK)" },
-  { code: "FRA", city: "Frankfurt", label: "Frankfurt (FRA)" },
-  { code: "SYD", city: "Sydney", label: "Sydney (SYD)" },
-];
+import airportsList from "../../data/airports.json";
+import AirportSelect from "./AirportSelect";
 
 function formatDateDisplay(dateStr) {
   if (!dateStr) return "";
@@ -60,6 +48,9 @@ export default function SharedBookingCard({
   const [returnDate, setReturnDate] = useState("2026-10-28");
   const [passengerName, setPassengerName] = useState("MR. ALEX KUMAR");
   const [passengerCount, setPassengerCount] = useState("1");
+  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [purpose, setPurpose] = useState("Visa Application");
   const [copied, setCopied] = useState(false);
 
   const originCity = airportsList.find((a) => a.code === origin)?.city || origin;
@@ -83,6 +74,9 @@ export default function SharedBookingCard({
     `• Format: ${serviceType === "hotel" ? "Hotel Accommodation" : serviceType === "insurance" ? "Travel Medical Insurance" : tripType === "round-trip" ? "Round Trip" : "One Way"}\n` +
     `• Dates / Period: ${datesSummary}\n` +
     `• Traveler / Insured: ${passengerName} (${passengerCount} PAX)\n` +
+    `• Purpose: ${purpose}\n` +
+    `• Phone No: ${phone || "Not provided"}\n` +
+    `• Email: ${email || "Not provided"}\n` +
     `Please generate my booking PDF.`
   );
 
@@ -169,21 +163,12 @@ export default function SharedBookingCard({
                     ? "Country of Residence"
                     : "Origin"}
                 </label>
-                <div className="relative flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A]">
-                  <PlaneTakeoff size={16} className="text-slate-400 mr-2 shrink-0" />
-                  <select
-                    value={origin}
-                    onChange={(e) => setOrigin(e.target.value)}
-                    className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none pr-5 cursor-pointer"
-                  >
-                    {airportsList.map((a) => (
-                      <option key={`sh-from-${a.code}`} value={a.code}>
-                        {a.label}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={14} className="pointer-events-none absolute right-3 text-slate-400" />
-                </div>
+                <AirportSelect
+                  value={origin}
+                  onChange={setOrigin}
+                  icon="takeoff"
+                  placeholder="Search origin city, country or code..."
+                />
               </div>
 
               <div>
@@ -194,21 +179,12 @@ export default function SharedBookingCard({
                     ? "Travel Destination / Area"
                     : "Destination"}
                 </label>
-                <div className="relative flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A]">
-                  <MapPin size={16} className="text-slate-400 mr-2 shrink-0" />
-                  <select
-                    value={destination}
-                    onChange={(e) => setDestination(e.target.value)}
-                    className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none pr-5 cursor-pointer"
-                  >
-                    {airportsList.map((a) => (
-                      <option key={`sh-to-${a.code}`} value={a.code}>
-                        {a.label}
-                      </option>
-                    ))}
-                  </select>
-                  <ChevronDown size={14} className="pointer-events-none absolute right-3 text-slate-400" />
-                </div>
+                <AirportSelect
+                  value={destination}
+                  onChange={setDestination}
+                  icon="pin"
+                  placeholder="Search destination city, country or code..."
+                />
               </div>
             </div>
 
@@ -262,7 +238,7 @@ export default function SharedBookingCard({
             </div>
 
             {/* PASSENGERS */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
                   {serviceType === "insurance" ? "Insured Persons" : "Travellers"}
@@ -298,6 +274,63 @@ export default function SharedBookingCard({
                     onChange={(e) => setPassengerName(e.target.value)}
                     className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none uppercase"
                   />
+                </div>
+              </div>
+            </div>
+
+            {/* PHONE, EMAIL & PURPOSE */}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Phone / WhatsApp
+                </label>
+                <div className="flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A]">
+                  <Phone size={15} className="text-slate-400 mr-2 shrink-0" />
+                  <input
+                    type="tel"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
+                    className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Email Address
+                </label>
+                <div className="flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A]">
+                  <Mail size={15} className="text-slate-400 mr-2 shrink-0" />
+                  <input
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@email.com"
+                    className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  Purpose
+                </label>
+                <div className="relative flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A]">
+                  <Tag size={15} className="text-slate-400 mr-2 shrink-0" />
+                  <select
+                    value={purpose}
+                    onChange={(e) => setPurpose(e.target.value)}
+                    className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none pr-5 cursor-pointer"
+                  >
+                    <option value="Visa Application">Visa Application</option>
+                    <option value="Onward / Return Proof">Onward / Return Proof</option>
+                    <option value="Embassy / VFS Appointment">Embassy / VFS Appointment</option>
+                    <option value="Travel Insurance">Travel Insurance</option>
+                    <option value="Hotel Reservation">Hotel Reservation</option>
+                    <option value="Other Enquiry">Other Enquiry</option>
+                  </select>
+                  <ChevronDown size={14} className="pointer-events-none absolute right-3 text-slate-400" />
                 </div>
               </div>
             </div>
