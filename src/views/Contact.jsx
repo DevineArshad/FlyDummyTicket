@@ -23,7 +23,7 @@ function Contact() {
     name: "",
     email: "",
     phone: "",
-    purpose: "Visa Application",
+    purpose: "",
     service: "flight",
     message: "",
   });
@@ -224,7 +224,7 @@ function Contact() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                      Your Full Name
+                      Your Full Name *
                     </label>
                     <input
                       type="text"
@@ -238,7 +238,7 @@ function Contact() {
 
                   <div>
                     <label className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
-                      Email Address
+                      Email Address *
                     </label>
                     <input
                       type="email"
@@ -274,8 +274,13 @@ function Contact() {
                       required
                       value={formData.purpose}
                       onChange={(e) => setFormData({ ...formData, purpose: e.target.value })}
-                      className="w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-semibold text-slate-800 focus:border-[#E6582A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-100 cursor-pointer"
+                      className={`w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm font-semibold focus:border-[#E6582A] focus:bg-white focus:outline-none focus:ring-2 focus:ring-orange-100 cursor-pointer ${
+                        formData.purpose ? "text-slate-800" : "text-slate-400"
+                      }`}
                     >
+                      <option value="" disabled>
+                        Select purpose of enquiry...
+                      </option>
                       <option value="Visa Application">Visa Application</option>
                       <option value="Onward / Return Proof">Onward / Return Proof</option>
                       <option value="Embassy / VFS Appointment">Embassy / VFS Appointment</option>

@@ -46,11 +46,11 @@ export default function SharedBookingCard({
   const [destination, setDestination] = useState("CDG");
   const [departureDate, setDepartureDate] = useState("2026-10-18");
   const [returnDate, setReturnDate] = useState("2026-10-28");
-  const [passengerName, setPassengerName] = useState("MR. ALEX KUMAR");
+  const [passengerName, setPassengerName] = useState("");
   const [passengerCount, setPassengerCount] = useState("1");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [purpose, setPurpose] = useState("Visa Application");
+  const [purpose, setPurpose] = useState("");
   const [copied, setCopied] = useState(false);
 
   const originCity = airportsList.find((a) => a.code === origin)?.city || origin;
@@ -75,10 +75,15 @@ export default function SharedBookingCard({
     `• Dates / Period: ${datesSummary}\n` +
     `• Traveler / Insured: ${passengerName} (${passengerCount} PAX)\n` +
     `• Purpose: ${purpose}\n` +
-    `• Phone No: ${phone || "Not provided"}\n` +
-    `• Email: ${email || "Not provided"}\n` +
+    `• Phone No: ${phone}\n` +
+    `• Email: ${email}\n` +
     `Please generate my booking PDF.`
   );
+
+  const handleBookSubmit = (e) => {
+    e.preventDefault();
+    window.open(`https://wa.me/919560099481?text=${whatsappMessage}`, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <section className="bg-gradient-to-b from-orange-50/40 via-white to-slate-50 py-10 sm:py-14">
@@ -111,7 +116,7 @@ export default function SharedBookingCard({
         <div className="grid gap-8 lg:grid-cols-12 items-start">
           
           {/* LEFT: BOOKING FORM (7 cols) */}
-          <div className="lg:col-span-7 rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-card-clean">
+          <form onSubmit={handleBookSubmit} className="lg:col-span-7 rounded-3xl border border-slate-200 bg-white p-5 sm:p-7 shadow-card-clean">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
@@ -238,121 +243,127 @@ export default function SharedBookingCard({
             </div>
 
             {/* PASSENGERS */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-3.5">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                   {serviceType === "insurance" ? "Insured Persons" : "Travellers"}
                 </label>
-                <div className="relative flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5">
-                  <User size={16} className="text-slate-400 mr-2 shrink-0" />
+                <div className="relative flex items-center rounded-xl border border-slate-200 bg-slate-50/40 px-3.5 py-2.5 focus-within:border-[#E6582A] focus-within:bg-white focus-within:ring-4 focus-within:ring-orange-500/10 transition">
+                  <User size={15} className="text-slate-400 mr-2.5 shrink-0" />
                   <select
                     value={passengerCount}
-                    onChange={(e) => {
-                      setPassengerCount(e.target.value);
-                      if (e.target.value === "1") setPassengerName("MR. ALEX KUMAR");
-                      else setPassengerName(`MR. ALEX KUMAR + ${Number(e.target.value) - 1} PAX`);
-                    }}
-                    className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none pr-5 cursor-pointer"
+                    onChange={(e) => setPassengerCount(e.target.value)}
+                    className="w-full appearance-none bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none pr-6 cursor-pointer"
                   >
                     <option value="1">1 Passenger</option>
                     <option value="2">2 Passengers</option>
                     <option value="3">3 Passengers</option>
                     <option value="4">4+ Family</option>
                   </select>
-                  <ChevronDown size={14} className="pointer-events-none absolute right-3 text-slate-400" />
+                  <ChevronDown size={14} className="pointer-events-none absolute right-3.5 text-slate-400" />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                  Passenger Name (Passport)
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Passenger Name (Passport) <span className="text-[#E6582A]">*</span>
                 </label>
-                <div className="flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5">
+                <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50/40 px-3.5 py-2.5 focus-within:border-[#E6582A] focus-within:bg-white focus-within:ring-4 focus-within:ring-orange-500/10 transition">
+                  <User size={15} className="text-slate-400 mr-2.5 shrink-0" />
                   <input
                     type="text"
+                    required
                     value={passengerName}
                     onChange={(e) => setPassengerName(e.target.value)}
-                    className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none uppercase"
+                    placeholder="e.g. MR. JOHN DOE"
+                    className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none uppercase placeholder:normal-case placeholder:font-normal placeholder:text-slate-400"
                   />
                 </div>
               </div>
             </div>
 
-            {/* PHONE, EMAIL & PURPOSE */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+            {/* PHONE & EMAIL */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-3.5">
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                  Phone / WhatsApp
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Phone / WhatsApp <span className="text-[#E6582A]">*</span>
                 </label>
-                <div className="flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A]">
-                  <Phone size={15} className="text-slate-400 mr-2 shrink-0" />
+                <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50/40 px-3.5 py-2.5 focus-within:border-[#E6582A] focus-within:bg-white focus-within:ring-4 focus-within:ring-orange-500/10 transition">
+                  <Phone size={15} className="text-slate-400 mr-2.5 shrink-0" />
                   <input
                     type="tel"
+                    required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+91 98765 43210"
-                    className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none"
+                    className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                  Email Address
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Email Address <span className="text-[#E6582A]">*</span>
                 </label>
-                <div className="flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A]">
-                  <Mail size={15} className="text-slate-400 mr-2 shrink-0" />
+                <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50/40 px-3.5 py-2.5 focus-within:border-[#E6582A] focus-within:bg-white focus-within:ring-4 focus-within:ring-orange-500/10 transition">
+                  <Mail size={15} className="text-slate-400 mr-2.5 shrink-0" />
                   <input
                     type="email"
+                    required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="you@email.com"
-                    className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none"
+                    className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400"
                   />
                 </div>
               </div>
+            </div>
 
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                  Purpose
-                </label>
-                <div className="relative flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A]">
-                  <Tag size={15} className="text-slate-400 mr-2 shrink-0" />
-                  <select
-                    value={purpose}
-                    onChange={(e) => setPurpose(e.target.value)}
-                    className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none pr-5 cursor-pointer"
-                  >
-                    <option value="Visa Application">Visa Application</option>
-                    <option value="Onward / Return Proof">Onward / Return Proof</option>
-                    <option value="Embassy / VFS Appointment">Embassy / VFS Appointment</option>
-                    <option value="Travel Insurance">Travel Insurance</option>
-                    <option value="Hotel Reservation">Hotel Reservation</option>
-                    <option value="Other Enquiry">Other Enquiry</option>
-                  </select>
-                  <ChevronDown size={14} className="pointer-events-none absolute right-3 text-slate-400" />
-                </div>
+            {/* PURPOSE */}
+            <div className="mb-5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                Purpose <span className="text-[#E6582A]">*</span>
+              </label>
+              <div className="relative flex items-center rounded-xl border border-slate-200 bg-slate-50/40 px-3.5 py-2.5 focus-within:border-[#E6582A] focus-within:bg-white focus-within:ring-4 focus-within:ring-orange-500/10 transition">
+                <Tag size={15} className="text-slate-400 mr-2.5 shrink-0" />
+                <select
+                  required
+                  value={purpose}
+                  onChange={(e) => setPurpose(e.target.value)}
+                  className={`w-full appearance-none bg-transparent text-xs sm:text-sm font-bold outline-none pr-6 cursor-pointer ${
+                    purpose ? "text-slate-900" : "text-slate-400 font-normal"
+                  }`}
+                >
+                  <option value="" disabled>
+                    Select purpose of travel / enquiry...
+                  </option>
+                  <option value="Visa Application" className="text-slate-900 font-semibold">Visa Application</option>
+                  <option value="Onward / Return Proof" className="text-slate-900 font-semibold">Onward / Return Proof</option>
+                  <option value="Embassy / VFS Appointment" className="text-slate-900 font-semibold">Embassy / VFS Appointment</option>
+                  <option value="Travel Insurance" className="text-slate-900 font-semibold">Travel Insurance</option>
+                  <option value="Hotel Reservation" className="text-slate-900 font-semibold">Hotel Reservation</option>
+                  <option value="Other Enquiry" className="text-slate-900 font-semibold">Other Enquiry</option>
+                </select>
+                <ChevronDown size={14} className="pointer-events-none absolute right-3.5 text-slate-400" />
               </div>
             </div>
 
             {/* SUBMIT BUTTON */}
             <div className="border-t border-slate-100 pt-4">
-              <a
-                href={`https://wa.me/919560099481?text=${whatsappMessage}`}
-                target="_blank"
-                rel="noopener noreferrer"
+              <button
+                type="submit"
                 className="flex min-h-[48px] h-auto py-3.5 px-4 w-full items-center justify-center gap-2 rounded-xl bg-[#E6582A] text-xs font-black uppercase tracking-wider text-white shadow-md shadow-[#E6582A]/30 hover:bg-[#C9441B] transition cursor-pointer text-center leading-tight"
               >
                 <MessageCircle size={17} className="shrink-0" />
                 <span>Confirm on WhatsApp ({price})</span>
                 <ArrowRight size={15} className="shrink-0" />
-              </a>
+              </button>
               <p className="mt-2 text-center text-[11px] text-slate-400 font-medium">
                 Delivered straight to WhatsApp & Email within 10 to 30 minutes
               </p>
             </div>
 
-          </div>
+          </form>
 
           {/* RIGHT: TICKET PREVIEW & INCLUDED HIGHLIGHTS (5 cols) */}
           <div className="lg:col-span-5 space-y-6">
@@ -377,7 +388,7 @@ export default function SharedBookingCard({
                 </div>
                 <div className="flex flex-col sm:flex-row sm:justify-between text-slate-600 gap-0.5 sm:gap-2">
                   <span>Passenger:</span>
-                  <strong className="text-slate-800 break-words">{passengerName}</strong>
+                  <strong className="text-slate-800 break-words">{passengerName || "MR. ALEX KUMAR"}</strong>
                 </div>
                 <div className="flex flex-col sm:flex-row sm:justify-between text-slate-600 gap-0.5 sm:gap-2">
                   <span>Status:</span>

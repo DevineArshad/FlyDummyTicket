@@ -87,11 +87,11 @@ function Hero() {
   const [destination, setDestination] = useState("DXB");
   const [departureDate, setDepartureDate] = useState("2026-10-18");
   const [returnDate, setReturnDate] = useState("2026-10-28");
-  const [passengerName, setPassengerName] = useState("MR. ALEX KUMAR");
+  const [passengerName, setPassengerName] = useState("");
   const [passengerCount, setPassengerCount] = useState("1");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
-  const [purpose, setPurpose] = useState("Visa Application");
+  const [purpose, setPurpose] = useState("");
   const [copied, setCopied] = useState(false);
 
   const activeService = serviceConfig[activeTab] || serviceConfig.flight;
@@ -120,10 +120,15 @@ function Hero() {
     `• Dates: ${datesSummary}\n` +
     `• Traveler: ${passengerName} (${passengerCount} PAX)\n` +
     `• Purpose: ${purpose}\n` +
-    `• Phone No: ${phone || "Not provided"}\n` +
-    `• Email: ${email || "Not provided"}\n` +
+    `• Phone No: ${phone}\n` +
+    `• Email: ${email}\n` +
     `Please issue my official itinerary PDF.`
   );
+
+  const handleBookSubmit = (e) => {
+    e.preventDefault();
+    window.open(`https://wa.me/919560099481?text=${whatsappMessage}`, "_blank", "noopener,noreferrer");
+  };
 
   return (
     <section className="relative overflow-hidden bg-[#FAFCFF] border-b border-slate-200/80 py-10 sm:py-14 lg:py-16">
@@ -229,7 +234,7 @@ function Hero() {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs pt-2 border-t border-slate-100 min-w-0">
                 <div className="text-slate-600 truncate min-w-0 text-[11px] sm:text-xs">
                   <span>Passenger: </span>
-                  <strong className="text-slate-800 font-bold">{passengerName}</strong>
+                  <strong className="text-slate-800 font-bold">{passengerName || "MR. ALEX KUMAR"}</strong>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
@@ -325,6 +330,7 @@ function Hero() {
                 </div>
               )}
 
+              <form onSubmit={handleBookSubmit}>
               {/* ROUTE / DESTINATION SELECTORS */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                 <div>
@@ -419,102 +425,108 @@ function Hero() {
               </div>
 
               {/* TRAVELLERS & PASSENGER NAME */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-3.5">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
                     Travellers / Insured
                   </label>
-                  <div className="relative flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5">
-                    <User size={15} className="text-slate-400 mr-2 shrink-0" />
+                  <div className="relative flex items-center rounded-xl border border-slate-200 bg-slate-50/40 px-3.5 py-2.5 focus-within:border-[#E6582A] focus-within:bg-white focus-within:ring-4 focus-within:ring-orange-500/10 transition">
+                    <User size={15} className="text-slate-400 mr-2.5 shrink-0" />
                     <select
                       value={passengerCount}
-                      onChange={(e) => {
-                        setPassengerCount(e.target.value);
-                        if (e.target.value === "1") setPassengerName("MR. ALEX KUMAR");
-                        else if (e.target.value === "2") setPassengerName("MR. ALEX KUMAR & 1 PAX");
-                        else setPassengerName(`MR. ALEX KUMAR + ${Number(e.target.value) - 1} PAX`);
-                      }}
-                      className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none pr-5 cursor-pointer"
+                      onChange={(e) => setPassengerCount(e.target.value)}
+                      className="w-full appearance-none bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none pr-6 cursor-pointer"
                     >
                       <option value="1">1 Person</option>
                       <option value="2">2 Persons</option>
                       <option value="3">3 Persons</option>
                       <option value="4">4+ Family / Group</option>
                     </select>
-                    <ChevronDown size={14} className="pointer-events-none absolute right-3 text-slate-400" />
+                    <ChevronDown size={14} className="pointer-events-none absolute right-3.5 text-slate-400" />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                    Primary Name (as on Passport)
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    Primary Name (as on Passport) <span className="text-[#E6582A]">*</span>
                   </label>
-                  <div className="flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5">
+                  <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50/40 px-3.5 py-2.5 focus-within:border-[#E6582A] focus-within:bg-white focus-within:ring-4 focus-within:ring-orange-500/10 transition">
+                    <User size={15} className="text-slate-400 mr-2.5 shrink-0" />
                     <input
                       type="text"
+                      required
                       value={passengerName}
                       onChange={(e) => setPassengerName(e.target.value)}
                       placeholder="e.g. MR. JOHN DOE"
-                      className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none uppercase"
+                      className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none uppercase placeholder:normal-case placeholder:font-normal placeholder:text-slate-400"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* PHONE, EMAIL & PURPOSE */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+              {/* PHONE & EMAIL */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mb-3.5">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                    Phone / WhatsApp
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    Phone / WhatsApp <span className="text-[#E6582A]">*</span>
                   </label>
-                  <div className="flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A] focus-within:ring-2 focus-within:ring-orange-100">
-                    <Phone size={14} className="text-slate-400 mr-2 shrink-0" />
+                  <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50/40 px-3.5 py-2.5 focus-within:border-[#E6582A] focus-within:bg-white focus-within:ring-4 focus-within:ring-orange-500/10 transition">
+                    <Phone size={15} className="text-slate-400 mr-2.5 shrink-0" />
                     <input
                       type="tel"
+                      required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+91 98765 43210"
-                      className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none"
+                      className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                    Email Address
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    Email Address <span className="text-[#E6582A]">*</span>
                   </label>
-                  <div className="flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A] focus-within:ring-2 focus-within:ring-orange-100">
-                    <Mail size={14} className="text-slate-400 mr-2 shrink-0" />
+                  <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50/40 px-3.5 py-2.5 focus-within:border-[#E6582A] focus-within:bg-white focus-within:ring-4 focus-within:ring-orange-500/10 transition">
+                    <Mail size={15} className="text-slate-400 mr-2.5 shrink-0" />
                     <input
                       type="email"
+                      required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       placeholder="you@email.com"
-                      className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none"
+                      className="w-full bg-transparent text-xs sm:text-sm font-bold text-slate-900 outline-none placeholder:font-normal placeholder:text-slate-400"
                     />
                   </div>
                 </div>
+              </div>
 
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                    Purpose
-                  </label>
-                  <div className="relative flex items-center rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus-within:border-[#E6582A] focus-within:ring-2 focus-within:ring-orange-100">
-                    <Tag size={14} className="text-slate-400 mr-2 shrink-0" />
-                    <select
-                      value={purpose}
-                      onChange={(e) => setPurpose(e.target.value)}
-                      className="w-full bg-transparent text-xs font-bold text-slate-900 outline-none pr-5 cursor-pointer"
-                    >
-                      <option value="Visa Application">Visa Application</option>
-                      <option value="Onward / Return Proof">Onward / Return Proof</option>
-                      <option value="Embassy / VFS Appointment">Embassy / VFS Appointment</option>
-                      <option value="Travel Insurance">Travel Insurance</option>
-                      <option value="Hotel Reservation">Hotel Reservation</option>
-                      <option value="Other Enquiry">Other Enquiry</option>
-                    </select>
-                    <ChevronDown size={14} className="pointer-events-none absolute right-3 text-slate-400" />
-                  </div>
+              {/* PURPOSE */}
+              <div className="mb-5">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Purpose <span className="text-[#E6582A]">*</span>
+                </label>
+                <div className="relative flex items-center rounded-xl border border-slate-200 bg-slate-50/40 px-3.5 py-2.5 focus-within:border-[#E6582A] focus-within:bg-white focus-within:ring-4 focus-within:ring-orange-500/10 transition">
+                  <Tag size={15} className="text-slate-400 mr-2.5 shrink-0" />
+                  <select
+                    required
+                    value={purpose}
+                    onChange={(e) => setPurpose(e.target.value)}
+                    className={`w-full appearance-none bg-transparent text-xs sm:text-sm font-bold outline-none pr-6 cursor-pointer ${
+                      purpose ? "text-slate-900" : "text-slate-400 font-normal"
+                    }`}
+                  >
+                    <option value="" disabled>
+                      Select purpose of travel / enquiry...
+                    </option>
+                    <option value="Visa Application" className="text-slate-900 font-semibold">Visa Application</option>
+                    <option value="Onward / Return Proof" className="text-slate-900 font-semibold">Onward / Return Proof</option>
+                    <option value="Embassy / VFS Appointment" className="text-slate-900 font-semibold">Embassy / VFS Appointment</option>
+                    <option value="Travel Insurance" className="text-slate-900 font-semibold">Travel Insurance</option>
+                    <option value="Hotel Reservation" className="text-slate-900 font-semibold">Hotel Reservation</option>
+                    <option value="Other Enquiry" className="text-slate-900 font-semibold">Other Enquiry</option>
+                  </select>
+                  <ChevronDown size={14} className="pointer-events-none absolute right-3.5 text-slate-400" />
                 </div>
               </div>
 
@@ -528,17 +540,16 @@ function Hero() {
                   </div>
                 </div>
 
-                <a
-                  href={`https://wa.me/919560099481?text=${whatsappMessage}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <button
+                  type="submit"
                   className="w-full sm:w-auto inline-flex min-h-[48px] h-auto py-3 px-5 sm:px-7 items-center justify-center gap-2 rounded-xl bg-[#E6582A] text-xs sm:text-sm font-extrabold text-white shadow-md shadow-[#E6582A]/30 hover:bg-[#C9441B] transition cursor-pointer text-center leading-tight"
                 >
                   <MessageCircle size={16} className="shrink-0" />
                   <span>Buy {activeService.tabLabel} ({activeService.price})</span>
                   <ArrowRight size={14} className="shrink-0" />
-                </a>
+                </button>
               </div>
+              </form>
 
               <p className="mt-3 text-[11px] text-slate-400 text-center sm:text-left flex items-center justify-center sm:justify-start gap-1">
                 <Check size={13} className="text-emerald-600" />
